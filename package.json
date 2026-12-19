@@ -1,0 +1,25 @@
+{
+  "name": "undertale-soul-of-souls",
+  "version": "1.0.0",
+  "description": "UNDERTALE: SOUL OF SOULS — 3D Ruins Determination-Infection RTS + Classic Undertale Hybrid featuring Frisk's OP Crimson-on-Crimson Soul of Souls and Pacifist, Neutral, and Genocide routes.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5176",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "SINGLEFILE=1 vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4176",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.1.0",
+    "vitest": "^3.0.5"
+  }
+}

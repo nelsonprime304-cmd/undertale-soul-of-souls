@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UNDERTALE: SOUL OF SOULS — Las Ruinas</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='6' fill='%2308050c'/%3E%3Ccircle cx='18' cy='18' r='15' fill='none' stroke='%23ff4d6d' stroke-width='1.5' stroke-opacity='0.75'/%3E%3Cpath d='M18 31 C16.6 29.8 5.2 21.8 5.2 13.2 C5.2 8.4 8.8 5.2 13.3 5.2 C16 5.2 17.3 6.7 18 7.9 C18.7 6.7 20 5.2 22.7 5.2 C27.2 5.2 30.8 8.4 30.8 13.2 C30.8 21.8 19.4 29.8 18 31 Z' fill='%23b5001d'/%3E%3Cpath d='M18 27.6 C17 26.8 8.6 20.5 8.6 13.8 C8.6 10.3 11.2 7.9 14.4 7.9 C16.4 7.9 17.5 9.1 18 10 C18.5 9.1 19.6 7.9 21.6 7.9 C24.8 7.9 27.4 10.3 27.4 13.8 C27.4 20.5 19 26.8 18 27.6 Z' fill='%23ff2442'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Pure full-bleed 3D Ruins viewport -->
+      <div id="viewport-3d" aria-label="Escenario 3D de las Ruinas"></div>
+
+      <!-- Cinematic non-blocking route & infection atmospheric vignette -->
+      <div id="atmosphere-vignette" class="atmosphere-vignette" data-route="neutral" aria-hidden="true"></div>
+
+      <!-- Screen-projected diegetic bubbles, prompts & damage numbers -->
+      <div id="projected-overlays" aria-hidden="true"></div>
+
+      <!-- Ultra-minimal HUD ("Sin HUD excesivo" — >88% unobstructed 3D Ruins) -->
+      <div id="hud-root" class="hidden">
+        <!-- Top-left slim strip: Alma de las Almas + Frisk LV/HP + Tier + Minute Ring + Chamber -->
+        <div id="hud-top-left" class="hud-strip" data-route="neutral">
+          <div id="soul-emblem" class="soul-emblem" aria-label="Alma de las Almas" style="--soul-layers: 2">
+            <span class="soul-ring soul-ring-outer" aria-hidden="true"></span>
+            <span class="soul-ring soul-ring-inner" aria-hidden="true"></span>
+            <svg class="soul-heart-svg" viewBox="0 0 36 36" aria-hidden="true">
+              <!-- Outer deeper crimson heart layered around -->
+              <path
+                class="heart-outer"
+                d="M18 32.5 C16.6 31.2 4.5 22.6 4.5 13.2 C4.5 8.1 8.4 4.6 13.1 4.6 C15.9 4.6 17.3 6.2 18 7.5 C18.7 6.2 20.1 4.6 22.9 4.6 C27.6 4.6 31.5 8.1 31.5 13.2 C31.5 22.6 19.4 31.2 18 32.5 Z"
+              />
+              <!-- Inner bright scarlet core heart layered directly on top -->
+              <path
+                class="heart-core"
+                d="M18 28.4 C17 27.5 8.2 20.9 8.2 13.8 C8.2 10.1 11 7.6 14.3 7.6 C16.3 7.6 17.5 8.8 18 9.8 C18.5 8.8 19.7 7.6 21.7 7.6 C25 7.6 27.8 10.1 27.8 13.8 C27.8 20.9 19 27.5 18 28.4 Z"
+              />
+            </svg>
+          </div>
+
+          <div class="hud-identity">
+            <div class="hud-row-primary">
+              <span class="hud-name">FRISK</span>
+              <span class="hud-sep">·</span>
+              <span class="hud-lv-label">LV <strong id="hud-lv">1</strong></span>
+              <span id="hud-tier" class="hud-tier" title="Rango del Alma de las Almas">Alma I</span>
+              <div class="minute-ring-wrap" title="Próxima Oleada del Alma (60s)">
+                <svg class="minute-ring-svg" viewBox="0 0 20 20" aria-hidden="true">
+                  <circle class="minute-ring-bg" cx="10" cy="10" r="7.5" />
+                  <circle id="hud-minute-ring" class="minute-ring-fg" cx="10" cy="10" r="7.5" />
+                </svg>
+              </div>
+              <span id="hud-slowmo-badge" class="hud-slowmo hidden">LENTO</span>
+            </div>
+
+            <div class="hud-row-hp">
+              <span class="hud-hp-tag">HP</span>
+              <div class="hud-hp-track">
+                <div id="hud-hp-fill" class="hud-hp-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-hp-text" class="hud-hp-text">36/36</span>
+            </div>
+
+            <div class="hud-row-chamber">
+              <span id="hud-chamber-name" class="hud-chamber-name">Cama de Flores Doradas</span>
+              <span class="hud-resources" title="Esperanza y Oro">
+                <span id="hud-hope">✦45</span>
+                <span id="hud-gold">25G</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-right: 4 minimalist icon buttons -->
+        <div id="hud-top-right" class="hud-tools">
+          <button id="btn-minimap" class="hud-icon-btn" type="button" title="Mapa de las Ruinas [M]">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M2 4 L6.5 2.5 L11.5 4.5 L16 3 V14 L11.5 15.5 L6.5 13.5 L2 15 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M6.5 2.5 V13.5 M11.5 4.5 V15.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+            <span class="btn-key">M</span>
+          </button>
+          <button id="btn-inventory" class="hud-icon-btn" type="button" title="Alma y Objetos [I]">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M9 15 C8.4 14.4 3 10.4 3 6.4 C3 4.2 4.7 2.8 6.6 2.8 C7.8 2.8 8.6 3.5 9 4.2 C9.4 3.5 10.2 2.8 11.4 2.8 C13.3 2.8 15 4.2 15 6.4 C15 10.4 9.6 14.4 9 15 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span class="btn-key">I</span>
+          </button>
+          <button id="btn-mute" class="hud-icon-btn" type="button" title="Audio">
+            <svg id="icon-audio-on" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M3 7 H6 L10 3.5 V14.5 L6 11 H3 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M12.5 6.5 C14 7.7 14 10.3 12.5 11.5 M14.5 4.5 C17 6.8 17 11.2 14.5 13.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+            <svg id="icon-audio-off" class="hidden" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M3 7 H6 L10 3.5 V14.5 L6 11 H3 Z" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M12.5 6.5 L16 11.5 M16 6.5 L12.5 11.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </button>
+          <button id="btn-pause" class="hud-icon-btn" type="button" title="Pausa [Esc]">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <rect x="4.5" y="3.5" width="3" height="11" fill="currentColor" />
+              <rect x="10.5" y="3.5" width="3" height="11" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Collapsible 8-Chamber Ruins Minimap (closed by default) -->
+        <aside id="minimap-panel" class="ut-box minimap-panel hidden" aria-label="Mapa de las Ruinas">
+          <div class="minimap-header">
+            <span>LAS RUINAS</span>
+            <span id="minimap-purified-count" class="minimap-meta">0/8 puras</span>
+          </div>
+          <canvas id="minimap-canvas" width="248" height="176"></canvas>
+          <div class="minimap-legend">
+            <span><i class="dot dot-frisk"></i>Frisk</span>
+            <span><i class="dot dot-boss"></i>Jefe</span>
+            <span><i class="dot dot-pure"></i>Pura</span>
+            <span><i class="dot dot-viral"></i>Plaga</span>
+          </div>
+        </aside>
+
+        <!-- Bottom-center compact 4-slot dock (auto-hidden in dialogue, battle, title, ending) -->
+        <div id="hud-bottom-dock" class="hud-dock" aria-label="Poderes del Alma y Órdenes">
+          <button id="ability-pulse" class="ability-slot" type="button" data-ability="pulse">
+            <span class="ability-cd-mask"></span>
+            <span class="ability-key">1</span>
+            <span class="ability-name">Pulso</span>
+            <span class="ability-cd-text"></span>
+          </button>
+
+          <button id="ability-domain" class="ability-slot" type="button" data-ability="domain">
+            <span class="ability-cd-mask"></span>
+            <span class="ability-key">2</span>
+            <span class="ability-name">Barrera</span>
+            <span class="ability-cd-text"></span>
+          </button>
+
+          <button id="ability-awakening" class="ability-slot" type="button" data-ability="awakening">
+            <span class="ability-cd-mask"></span>
+            <span class="ability-key">3</span>
+            <span class="ability-name">Juicio</span>
+            <span class="ability-cd-text"></span>
+          </button>
+
+          <div class="dock-orders" role="group" aria-label="Órdenes rápidas">
+            <button id="btn-order-rally" class="order-pill" type="button" title="Reagrupar aliados [R]">
+              <span class="pill-key">R</span> Reagrupar
+            </button>
+            <button id="btn-order-evacuate" class="order-pill" type="button" title="Evacuar hacia Toriel [T]">
+              <span class="pill-key">T</span> Evacuar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chamber transition banner (non-blocking) -->
+      <div id="chamber-banner" class="chamber-banner hidden" aria-live="polite">
+        <div id="chamber-banner-title" class="chamber-banner-title"></div>
+        <div id="chamber-banner-sub" class="chamber-banner-sub"></div>
+      </div>
+
+      <!-- Subtle whisper line (non-blocking) -->
+      <div id="whisper-toast" class="whisper-toast hidden" data-tone="neutral" aria-live="polite"></div>
+
+      <!-- Subtle Pedestal Build Popover -->
+      <div id="pedestal-popover" class="ut-box pedestal-popover hidden" role="dialog" aria-label="Construir en pedestal">
+        <div class="popover-head">
+          <span id="pedestal-title">PEDESTAL</span>
+          <button id="btn-close-pedestal" class="ut-mini-close" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <div id="pedestal-options" class="pedestal-options"></div>
+      </div>
+
+      <!-- Classic Undertale Dialogue Box -->
+      <section id="dialogue-box" class="ut-box dialogue-box hidden" role="dialog" aria-live="polite">
+        <div id="dialogue-portrait-wrap" class="dialogue-portrait-wrap hidden">
+          <canvas id="dialogue-portrait" width="96" height="96"></canvas>
+        </div>
+        <div class="dialogue-body">
+          <div id="dialogue-speaker" class="dialogue-speaker"></div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+          <div id="dialogue-choices" class="dialogue-choices hidden"></div>
+          <div id="dialogue-hint" class="dialogue-hint">▼ Z / Enter</div>
+        </div>
+      </section>
+
+      <!-- Optional [I] Soul & Inventory Sheet -->
+      <div id="inventory-modal" class="modal-backdrop hidden" role="dialog" aria-label="Alma y Objetos">
+        <div class="ut-box inventory-sheet">
+          <div class="sheet-header">
+            <span>★ ALMA DE LAS ALMAS · OBJETOS</span>
+            <button id="btn-close-inventory" class="ut-mini-close" type="button" aria-label="Cerrar">[I / Esc]</button>
+          </div>
+          <div class="sheet-grid">
+            <div class="sheet-soul-col">
+              <div class="sheet-emblem-row">
+                <div id="sheet-soul-emblem" class="soul-emblem soul-emblem-lg" style="--soul-layers: 2">
+                  <span class="soul-ring soul-ring-outer"></span>
+                  <span class="soul-ring soul-ring-inner"></span>
+                  <svg class="soul-heart-svg" viewBox="0 0 36 36" aria-hidden="true">
+                    <path class="heart-outer" d="M18 32.5 C16.6 31.2 4.5 22.6 4.5 13.2 C4.5 8.1 8.4 4.6 13.1 4.6 C15.9 4.6 17.3 6.2 18 7.5 C18.7 6.2 20.1 4.6 22.9 4.6 C27.6 4.6 31.5 8.1 31.5 13.2 C31.5 22.6 19.4 31.2 18 32.5 Z" />
+                    <path class="heart-core" d="M18 28.4 C17 27.5 8.2 20.9 8.2 13.8 C8.2 10.1 11 7.6 14.3 7.6 C16.3 7.6 17.5 8.8 18 9.8 C18.5 8.8 19.7 7.6 21.7 7.6 C25 7.6 27.8 10.1 27.8 13.8 C27.8 20.9 19 27.5 18 28.4 Z" />
+                  </svg>
+                </div>
+                <div>
+                  <div id="sheet-tier-title" class="sheet-tier-title">Alma I</div>
+                  <div id="sheet-route-label" class="sheet-route-label">Ruta Neutral</div>
+                </div>
+              </div>
+              <dl id="sheet-stats" class="sheet-stats"></dl>
+              <div id="sheet-gear" class="sheet-gear"></div>
+            </div>
+
+            <div class="sheet-items-col">
+              <div class="sheet-section-title">OBJETOS (click para usar)</div>
+              <div id="sheet-items-list" class="sheet-items-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classic Undertale Battle Overlay -->
+      <section id="battle-overlay" class="battle-overlay hidden" aria-label="Combate clásico de Undertale">
+        <div class="battle-frame">
+          <canvas id="battle-canvas" width="640" height="480"></canvas>
+          <div class="battle-key-hint">
+            Flechas / WASD Mover · <strong>Z / Enter / Click</strong> Confirmar · <strong>X</strong> Volver · <strong>Espacio / Shift</strong> Resonancia Carmesí
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-label="Pausa">
+        <div class="ut-box pause-box">
+          <h2 class="ut-modal-title">PAUSA</h2>
+          <p class="ut-modal-sub">* El tiempo en las Ruinas se detiene por un instante.</p>
+          <div class="ut-menu-stack">
+            <button id="btn-pause-resume" class="ut-menu-btn" type="button">Reanudar</button>
+            <button id="btn-pause-controls" class="ut-menu-btn" type="button">Controles</button>
+            <button id="btn-pause-mute" class="ut-menu-btn" type="button">Silenciar Audio</button>
+            <button id="btn-pause-restart" class="ut-menu-btn ut-menu-danger" type="button">Reiniciar Ruinas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Modal -->
+      <div id="controls-modal" class="modal-backdrop hidden" role="dialog" aria-label="Controles">
+        <div class="ut-box controls-box">
+          <div class="sheet-header">
+            <span>CONTROLES DE LAS RUINAS</span>
+            <button id="btn-close-controls" class="ut-mini-close" type="button">Cerrar</button>
+          </div>
+          <div class="controls-columns">
+            <div>
+              <h3>Exploración 3D &amp; RTS</h3>
+              <ul class="controls-list">
+                <li><kbd>WASD</kbd> / <kbd>Flechas</kbd> Mover a Frisk</li>
+                <li><kbd>Click Izq</kbd> Caminar / Interactuar</li>
+                <li><kbd>Shift</kbd> Impulso Carmesí (Dash)</li>
+                <li><kbd>E</kbd> Interactuar / Guardar / Duelo</li>
+                <li><kbd>F</kbd> Golpe / Calma Rápida del Alma</li>
+                <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Poderes del Alma</li>
+                <li><kbd>R</kbd> Reagrupar · <kbd>T</kbd> Evacuar</li>
+                <li><kbd>B</kbd> Construir en Pedestal cercano</li>
+                <li><kbd>Espacio</kbd> Cámara Lenta Táctica</li>
+                <li><kbd>Click Der</kbd> Arrastrar cámara / Baliza</li>
+                <li><kbd>Rueda</kbd> Zoom · <kbd>Q</kbd> Rotar · <kbd>C</kbd> Centrar</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Diálogos, Combate &amp; Paneles</h3>
+              <ul class="controls-list">
+                <li><kbd>Z</kbd> / <kbd>Enter</kbd> Confirmar / Avanzar texto</li>
+                <li><kbd>X</kbd> Cancelar en menús de combate</li>
+                <li><kbd>Espacio</kbd> / <kbd>Shift</kbd> Resonancia en caja</li>
+                <li><kbd>M</kbd> Abrir/Cerrar Mapa de Ruinas</li>
+                <li><kbd>I</kbd> Ver Alma de las Almas y Objetos</li>
+                <li><kbd>Esc</kbd> Pausa / Cerrar ventanas</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dramatic Title Overlay (floats cleanly over live 3D Ruins camera) -->
+      <section id="title-overlay" class="title-overlay" aria-label="Pantalla de título">
+        <div class="title-vignette" aria-hidden="true"></div>
+        <div class="title-content">
+          <div class="soul-emblem soul-emblem-hero" style="--soul-layers: 5" aria-hidden="true">
+            <span class="soul-ring soul-ring-outer"></span>
+            <span class="soul-ring soul-ring-mid"></span>
+            <span class="soul-ring soul-ring-inner"></span>
+            <svg class="soul-heart-svg" viewBox="0 0 36 36">
+              <path class="heart-outer" d="M18 32.5 C16.6 31.2 4.5 22.6 4.5 13.2 C4.5 8.1 8.4 4.6 13.1 4.6 C15.9 4.6 17.3 6.2 18 7.5 C18.7 6.2 20.1 4.6 22.9 4.6 C27.6 4.6 31.5 8.1 31.5 13.2 C31.5 22.6 19.4 31.2 18 32.5 Z" />
+              <path class="heart-core" d="M18 28.4 C17 27.5 8.2 20.9 8.2 13.8 C8.2 10.1 11 7.6 14.3 7.6 C16.3 7.6 17.5 8.8 18 9.8 C18.5 8.8 19.7 7.6 21.7 7.6 C25 7.6 27.8 10.1 27.8 13.8 C27.8 20.9 19 27.5 18 28.4 Z" />
+            </svg>
+          </div>
+
+          <h1 class="title-main">UNDERTALE</h1>
+          <div class="title-sub">SOUL OF SOULS</div>
+          <p class="title-tagline">Las Ruinas bajo la Determinación Viral</p>
+
+          <nav class="title-actions" aria-label="Menú principal">
+            <button id="btn-start-new" class="ut-menu-btn ut-menu-primary" type="button">Nueva Partida</button>
+            <button id="btn-continue" class="ut-menu-btn hidden" type="button">Continuar</button>
+            <button id="btn-controls" class="ut-menu-btn" type="button">Controles</button>
+          </nav>
+
+          <div class="title-footnote">
+            WASD Mover · [1-3] Alma de las Almas · [E] Interactuar · [M] Mapa
+          </div>
+        </div>
+      </section>
+
+      <!-- Dramatic Ending Screen -->
+      <section id="ending-overlay" class="ending-overlay hidden" data-ending="neutral_scar" aria-label="Final">
+        <div class="ut-box ending-card">
+          <div id="ending-badge" class="ending-badge">FINAL</div>
+          <h2 id="ending-title" class="ending-title"></h2>
+          <div id="ending-subtitle" class="ending-subtitle"></div>
+          <div id="ending-paragraphs" class="ending-paragraphs"></div>
+          <ul id="ending-epilogue" class="ending-epilogue"></ul>
+          <div id="ending-stats" class="ending-stats"></div>
+          <div class="ending-actions">
+            <button id="btn-ending-restart" class="ut-menu-btn ut-menu-primary" type="button">
+              Volver a las Ruinas
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
